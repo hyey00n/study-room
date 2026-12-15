@@ -3,15 +3,11 @@ description: 개발 공부 기록
 lang: ko-KR
 author: hyey00n
 
-remote_theme: just-the-docs/just-the-docs@v0.10.1
-plugins:
-  - jekyll-remote-theme
-
-color_scheme: dark
-search_enabled: true
-heading_anchors: true
-
 defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
   - scope:
       path: notes
     values:
