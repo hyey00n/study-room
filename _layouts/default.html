@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }} | {{ site.title }}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="{{ '/assets/css/blog.css' | relative_url }}">
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+<nav>
+{% assign menus = site.pages | where_exp: "p", "p.nav_order" | where_exp: "p", "p.parent == nil" | sort: "nav_order" %}
+{% for m in menus %}<a href="{{ m.url | relative_url }}"{% if page.url == m.url or page.parent == m.title %} class="active"{% endif %}>{{ m.title }}</a>{% endfor %}
+</nav>
+</header>
+<main>
+{{ content }}
+{% if page.has_children %}
+{% assign posts = site.pages | where: "parent", page.title | sort: "date" | reverse %}
+{% for post in posts %}
+<a class="post-card" href="{{ post.url | relative_url }}">
+<span class="post-card-title">{{ post.title }}</span>
+<span class="post-meta">{{ post.author | default: site.author }} · {{ post.date | date: "%Y.%m.%d" }}</span>
+</a>
+{% endfor %}
+{% endif %}
+</main>
+</body>
+</html>
