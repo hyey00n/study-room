@@ -1,5 +1,5 @@
 ---
-title: 컴퓨터 운용체제
+title: 코딩 노트
 nav_order: 3
 has_children: true
 ---
