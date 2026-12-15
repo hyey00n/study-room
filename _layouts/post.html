@@ -94,54 +94,44 @@ return item.id;
 }
 function pyStop() { if (py.w) { py.w.terminate(); py.w = null; py.ready = false; py.q = null; } }
 
-heads.forEach(function (h, idx) {
-var blk = h.nextElementSibling; if (!blk) return;
-var m = (blk.className || '').match(/language-([\w-]+)/);
-var lang = m ? m[1] : 'text';
-var runnable = (lang === 'python' || lang === 'py' || lang === 'javascript' || lang === 'js');
-var isPy = (lang === 'python' || lang === 'py');
-var init = (blk.textContent || '').replace(/\s+$/, '');
-var isHint = /^(#|\/\/)\s*여기에/.test(init);
-var base = location.pathname.replace(/index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, '');
-var sfx = idx ? '#' + idx : '';
-var key = 'run:' + base + sfx, oldKey = 'run:' + location.pathname + sfx, saved = null;
-try {
-saved = localStorage.getItem(key);
-if (saved === null && oldKey !== key) { saved = localStorage.getItem(oldKey); if (saved !== null) localStorage.setItem(key, saved); }
-} catch (e) {}
+var OWNER = false; try { OWNER = !!localStorage.getItem('editor'); } catch (e) {}
+
+function mkRunner(o) {
+var canRun = o.runnable && (o.editable || o.code !== '');
 var box = document.createElement('div'); box.className = 'runner';
-box.innerHTML = '<textarea class="runner-code" spellcheck="false"></textarea>' +
-'<div class="runner-bar">' + (runnable ? '<button type="button" class="run">▶ 실행</button><span class="hint">Ctrl + Enter</span>' : '') + '<span class="save-state">자동 저장</span></div>' +
-(runnable ? '<pre class="runner-out">결과가 여기에 나와요</pre>' : '');
-blk.parentNode.replaceChild(box, blk);
-var ans = box.nextElementSibling;
-if (ans && /^H[2-4]$/.test(ans.tagName) && /^답안/.test(ans.textContent.trim())) {
-var refNodes = [], nx = ans.nextElementSibling;
-while (nx && !/^H[1-4]$/.test(nx.tagName)) { refNodes.push(nx); nx = nx.nextElementSibling; }
-var wrap = document.createElement('div'); wrap.className = 'solve';
-wrap.innerHTML = '<div class="solve-tabs" role="tablist"><button type="button" class="on" data-t="mine">내 풀이</button><button type="button" data-t="ref">참고 풀이</button></div><div class="solve-pane" data-p="mine"></div><div class="solve-pane" data-p="ref" hidden></div>';
-h.parentNode.insertBefore(wrap, h);
-var pm = wrap.querySelector('[data-p="mine"]'), pr = wrap.querySelector('[data-p="ref"]');
-pm.appendChild(box); refNodes.forEach(function (n) { pr.appendChild(n); });
-h.parentNode.removeChild(h); ans.parentNode.removeChild(ans);
-[].forEach.call(wrap.querySelectorAll('.solve-tabs button'), function (b) {
-b.onclick = function () {
-[].forEach.call(wrap.querySelectorAll('.solve-tabs button'), function (x) { x.classList.toggle('on', x === b); });
-pm.hidden = b.dataset.t !== 'mine'; pr.hidden = b.dataset.t !== 'ref';
-};
-});
-}
-var ta = box.querySelector('.runner-code'), out = box.querySelector('.runner-out');
-if (isHint) ta.placeholder = init;
-ta.value = saved !== null ? saved : (isHint ? '' : init);
-var st = box.querySelector('.save-state'), timer = null;
-function flush() { clearTimeout(timer); timer = null; try { localStorage.setItem(key, ta.value); var d = new Date(); st.textContent = '저장됨 ' + (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); st.className = 'save-state ok'; } catch (e) { st.textContent = '저장 실패 — 브라우저 저장소를 확인하세요'; st.className = 'save-state bad'; } }
-if (saved !== null) { st.textContent = '저장된 풀이를 불러왔어요'; st.className = 'save-state ok'; }
+box.innerHTML = '<textarea class="runner-code" spellcheck="false"' + (o.editable ? '' : ' readonly') + '></textarea>' +
+'<div class="runner-bar">' + (canRun ? '<button type="button" class="run">▶ 실행</button><span class="hint">Ctrl + Enter</span>' : '') +
+(o.editable && OWNER ? '<button type="button" class="copy">📌 박제용 복사</button>' : '') +
+'<span class="save-state">' + (o.editable ? '자동 저장' : '') + '</span></div>' + (canRun ? '<pre class="runner-out"></pre>' : '');
+var ta = box.querySelector('.runner-code'), out = box.querySelector('.runner-out'), st = box.querySelector('.save-state');
+var saved = null, savedOut = null, timer = null;
+if (o.editable) {
+try {
+saved = localStorage.getItem(o.key);
+if (saved === null && o.oldKey !== o.key) { saved = localStorage.getItem(o.oldKey); if (saved !== null) localStorage.setItem(o.key, saved); }
+savedOut = localStorage.getItem(o.okey);
+} catch (e) {}
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-function fit() { ta.rows = Math.max(6, ta.value.split('\n').length + 1); }
+}
+ta.placeholder = o.placeholder || '';
+ta.value = o.editable ? (saved !== null ? saved : '') : o.code;
+function fit() { ta.rows = Math.max(o.editable ? 6 : 3, ta.value.split('\n').length + 1); }
 fit();
-function add(s, cls) { var d = document.createElement('div'); if (cls) d.className = cls; d.textContent = s; out.appendChild(d); }
-var jw = null, tmo = null, kill = null, curId = 0;
+function flush() {
+clearTimeout(timer); timer = null;
+try { localStorage.setItem(o.key, ta.value); var d = new Date(); st.textContent = '저장됨 ' + (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); st.className = 'save-state ok'; }
+catch (e) { st.textContent = '저장 실패 — 브라우저 저장소를 확인하세요'; st.className = 'save-state bad'; }
+}
+if (o.editable && saved !== null) { st.textContent = '저장된 내용을 불러왔어요'; st.className = 'save-state ok'; }
+function saveOut() { if (!o.editable || !out) return; try { localStorage.setItem(o.okey, JSON.stringify([].map.call(out.children, function (d) { return [d.className, d.textContent]; }))); } catch (e) {} }
+function add(t, cls) { var d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; out.appendChild(d); saveOut(); }
+function showText(t) { out.textContent = ''; if (t) t.split('\n').forEach(function (l) { var d = document.createElement('div'); d.textContent = l; out.appendChild(d); }); else out.textContent = '결과가 여기에 나와요'; }
+if (out) {
+var restored = false;
+if (o.editable && savedOut) { try { var arr = JSON.parse(savedOut); if (arr.length) { arr.forEach(function (x) { var d = document.createElement('div'); if (x[0]) d.className = x[0]; d.textContent = x[1]; out.appendChild(d); }); restored = true; } } catch (e) {} }
+if (!restored) { if (o.editable) out.textContent = '결과가 여기에 나와요'; else showText(o.resText); }
+}
+var jw = null, tmo = null, kill = null;
 function runJs() {
 if (jw) jw.terminate(); clearTimeout(tmo); clearTimeout(kill);
 out.textContent = '';
@@ -159,7 +149,7 @@ function runPy() {
 clearTimeout(tmo); out.textContent = '';
 var had = false, missing = false;
 if (!py.ready) add('파이썬을 불러오는 중이에요 (처음 한 번만 몇 초 걸려요)...', 'muted');
-curId = pyRun(ta.value, function (d) {
+pyRun(ta.value, function (d) {
 if (d.t === 'start') { out.textContent = ''; clearTimeout(tmo); tmo = setTimeout(function () { pyStop(); add('시간 초과 (10초) — 무한 반복이 아닌지 확인해 보세요', 'err'); }, 10000); return; }
 if (d.t === 'done') {
 clearTimeout(tmo);
@@ -167,26 +157,72 @@ if (missing) add('이 라이브러리는 브라우저 파이썬에 없어요. �
 else if (!had) add('(출력 없음)', 'muted');
 return;
 }
-var s = d.s || '';
+var t = d.s || '';
 if (d.t === 'err') {
-var i = s.indexOf('File "<exec>"');
-if (i > -1) s = 'Traceback (most recent call last):\n  ' + s.slice(i);
-if (/No module named|ModuleNotFoundError/.test(s)) missing = true;
+var i = t.indexOf('File "<exec>"');
+if (i > -1) t = 'Traceback (most recent call last):\n  ' + t.slice(i);
+if (/No module named|ModuleNotFoundError/.test(t)) missing = true;
 }
-had = true; add(s, d.t === 'err' ? 'err' : '');
+had = true; add(t, d.t === 'err' ? 'err' : '');
 });
 tmo = setTimeout(function () { pyStop(); add('파이썬을 불러오지 못했어요. 새로고침 후 다시 시도해 보세요', 'err'); }, 60000);
 }
-function run() { if (isPy) runPy(); else runJs(); }
+function run() { if (o.isPy) runPy(); else runJs(); }
 var rb = box.querySelector('.run'); if (rb) rb.onclick = run;
-ta.addEventListener('input', function () { fit(); st.textContent = '저장 중...'; st.className = 'save-state'; clearTimeout(timer); timer = setTimeout(flush, 300); });
+if (o.editable) {
+function dirty() { fit(); st.textContent = '저장 중...'; st.className = 'save-state'; clearTimeout(timer); timer = setTimeout(flush, 300); }
+ta.addEventListener('input', dirty);
 ta.addEventListener('blur', function () { if (timer) flush(); });
 window.addEventListener('pagehide', function () { if (timer) flush(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden && timer) flush(); });
+var cb = box.querySelector('.copy');
+if (cb) cb.onclick = function () {
+var code = ta.value.replace(/\s+$/, ''), fence = '```';
+while (code.indexOf(fence) > -1) fence += '`';
+var md = fence + o.lang + '\n' + code + '\n' + fence + '\n';
+if (out) { var res = [].filter.call(out.children, function (d) { return !/muted/.test(d.className); }).map(function (d) { return d.textContent; }).join('\n').replace(/\s+$/, ''); if (res && res !== '결과가 여기에 나와요') md += '```text\n' + res + '\n```\n'; }
+function done(ok) { st.textContent = ok ? '복사됨 — 글 파일의 내 풀이 칸에 붙여 넣으세요' : '복사 실패 — 직접 선택해서 복사하세요'; st.className = 'save-state ' + (ok ? 'ok' : 'bad'); }
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(function () { done(true); }, function () { done(false); });
+else { var tmp = document.createElement('textarea'); tmp.value = md; document.body.appendChild(tmp); tmp.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(tmp); done(ok); }
+};
+}
 ta.addEventListener('keydown', function (e) {
-if (runnable && (e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
-if (e.key === 'Tab') { e.preventDefault(); var s = ta.selectionStart; ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 4; }
+if (canRun && (e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
+if (o.editable && e.key === 'Tab') { e.preventDefault(); var s0 = ta.selectionStart; ta.value = ta.value.slice(0, s0) + '    ' + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s0 + 4; ta.dispatchEvent(new Event('input')); }
 });
+return box;
+}
+
+heads.forEach(function (h, idx) {
+var blk = h.nextElementSibling; if (!blk) return;
+var m = (blk.className || '').match(/language-([\w-]+)/);
+var lang = m ? m[1] : 'text';
+var runnable = (lang === 'python' || lang === 'py' || lang === 'javascript' || lang === 'js');
+var isPy = (lang === 'python' || lang === 'py');
+var init = (blk.textContent || '').replace(/\s+$/, '');
+var isHint = /^(#|\/\/)\s*여기에/.test(init);
+var resText = null, rn = blk.nextElementSibling;
+if (rn && !/^H[1-6]$/.test(rn.tagName) && (rn.tagName === 'PRE' || rn.querySelector('pre') || /language-/.test(rn.className))) { resText = (rn.textContent || '').replace(/\s+$/, ''); rn.parentNode.removeChild(rn); }
+var ans = blk.nextElementSibling, refNodes = [];
+if (ans && /^H[2-4]$/.test(ans.tagName) && /^답안/.test(ans.textContent.trim())) {
+var nx = ans.nextElementSibling;
+while (nx && !/^H[1-4]$/.test(nx.tagName)) { refNodes.push(nx); nx = nx.nextElementSibling; }
+} else ans = null;
+var base = location.pathname.replace(/index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, '');
+var sfx = idx ? '#' + idx : '';
+var wrap = document.createElement('div'); wrap.className = 'solve';
+wrap.innerHTML = '<div class="solve-tabs" role="tablist"><button type="button" data-t="mine">일단 돌아감</button><button type="button" data-t="try">돌려보셈</button></div><div class="solve-pane" data-p="mine" hidden></div><div class="solve-pane" data-p="try" hidden></div>';
+h.parentNode.insertBefore(wrap, h);
+var pMine = wrap.querySelector('[data-p="mine"]'), pTry = wrap.querySelector('[data-p="try"]');
+if (isHint) { var pend = document.createElement('p'); pend.className = 'pending'; pend.textContent = '아직 안 풀었어요 (에러 나는 중). "돌려보셈" 탭에서 먼저 풀어 볼 수 있어요.'; pMine.appendChild(pend); }
+else pMine.appendChild(mkRunner({ editable: false, code: init, lang: lang, runnable: runnable, isPy: isPy, resText: resText }));
+refNodes.forEach(function (n) { n.parentNode.removeChild(n); });
+pTry.appendChild(mkRunner({ editable: true, code: '', lang: lang, runnable: runnable, isPy: isPy, key: 'run:' + base + sfx, oldKey: 'run:' + location.pathname + sfx, okey: 'out:' + base + sfx, placeholder: '여기에 직접 풀어보세요 (주석도 자유롭게 써도 돼요)' }));
+h.parentNode.removeChild(blk); h.parentNode.removeChild(h); if (ans) ans.parentNode.removeChild(ans);
+var btns = [].slice.call(wrap.querySelectorAll('.solve-tabs button')), panes = [].slice.call(wrap.querySelectorAll('.solve-pane'));
+function show(t) { btns.forEach(function (x) { x.classList.toggle('on', x.dataset.t === t); }); panes.forEach(function (x) { x.hidden = x.dataset.p !== t; }); }
+btns.forEach(function (b) { b.onclick = function () { show(b.dataset.t); }; });
+show('mine');
 });
 })();
 {% endraw %}
