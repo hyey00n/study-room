@@ -7,9 +7,13 @@ nav_order: 1
 
 개발하면서 배운 것을 기록하는 곳입니다.
 
-## 최근 노트
+## 최근 글
 
-{% assign notes = site.pages | where: "parent", "공부 노트" | sort: "date" | reverse %}
-{% for note in notes limit: 5 %}
-- {{ note.date | date: "%Y-%m-%d" }} · [{{ note.title }}]({{ note.url | relative_url }})
+{% assign posts = site.pages | where_exp: "p", "p.date" | sort: "date" | reverse %}
+{% for post in posts limit: 10 %}
+<a class="post-card" href="{{ post.url | relative_url }}">
+<span class="post-chip">{{ post.parent }}</span>
+<span class="post-card-title">{{ post.title }}</span>
+<span class="post-meta">{{ post.author | default: site.author }} · {{ post.date | date: "%Y.%m.%d" }}</span>
+</a>
 {% endfor %}
