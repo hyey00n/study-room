@@ -151,3 +151,9 @@ main > .post-card:hover { border-color: var(--accent); background: #202020; tran
 .post-nav a:hover span { color: var(--accent); }
 .post-nav .next { text-align: right; }
 @media (max-width: 600px) { .post-nav { grid-template-columns: 1fr; } .post-nav .empty { display: none; } }
+
+/* 에러처럼 보이는 사이트 이름 */
+.brand { font-family: Consolas, Menlo, "D2Coding", monospace !important; font-weight: 700; letter-spacing: 0; text-decoration: underline wavy #ff5f56; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.brand::before { background: #ff5f56 !important; box-shadow: 0 0 0 3px rgba(255,95,86,.18), 0 0 10px rgba(255,95,86,.6); animation: errblink 1.6s steps(2, start) infinite; }
+@keyframes errblink { 50% { opacity: .35; } }
+.brand:hover { text-decoration: underline wavy #ff5f56; }
