@@ -174,3 +174,11 @@ main > .post-card:hover { border-color: var(--accent); background: #202020; tran
 .solve-pane { padding-top: 14px; }
 .solve-pane[hidden] { display: none; }
 .solve-pane > :first-child { margin-top: 0; }
+
+/* 내 풀이: 방문자는 읽기 전용 */
+.runner-code[readonly] { cursor: default; opacity: .92; }
+.runner-code[readonly]:focus { border-color: var(--line-2); }
+.runner-bar .copy, .runner-bar .pub { font-size: 12px; padding: 5px 10px; color: var(--muted); }
+
+/* 주인장풀이: 아직 풀이 전 */
+.solve-pane .pending { margin: 0; padding: 18px 16px; color: var(--muted); background: var(--card); border: 1px dashed var(--line-2); border-radius: 8px; font-size: 14px; }
