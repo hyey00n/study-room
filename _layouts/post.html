@@ -1,10 +1,18 @@
 ---
 layout: default
 ---
-<header class="post-header">
-<span class="post-chip">{{ page.parent }}</span>
-{% if page.category %}<span class="post-chip">{{ page.category }}</span>{% endif %}
-<p class="post-meta">{{ page.author | default: site.author }} · {{ page.date | date: "%Y.%m.%d" }}</p>
-</header>
-
+<article>
+<div class="tags">
+<span class="tag">{{ page.parent }}</span>
+{% if page.category %}<span class="tag">{{ page.category }}</span>{% endif %}
+</div>
+<h1>{{ page.title }}</h1>
+<div class="byline">
+<img src="https://github.com/{{ site.author }}.png?size=64" alt="">
+<span><strong>{{ page.author | default: site.author }}</strong>{{ content | strip_html | size | divided_by: 500 | plus: 1 }} min read · {{ page.date | date: "%Y.%m.%d" }}</span>
+</div>
+<hr class="divider">
+<div class="post-body">
 {{ content }}
+</div>
+</article>
