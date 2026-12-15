@@ -22,35 +22,23 @@ if (m && Number(m[1]) > Number(now) && !sessionStorage.getItem('b' + m[1])) { se
 <a class="brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
 <nav>
 {% assign menus = site.pages | where_exp: "p", "p.nav_order" | where_exp: "p", "p.parent == nil" | sort: "nav_order" %}
-{% for m in menus %}{% assign children = site.pages | where: "parent", m.title | sort: "date" | reverse %}
-<a href="{{ m.url | relative_url }}" class="menu{% if children.size > 0 %} has-sub{% endif %}{% if page.url == m.url %} active{% endif %}"{% if page.url == m.url %} data-here="1"{% endif %}{% if page.url == m.url or page.parent == m.title %} data-current="1"{% endif %}>{{ m.title }}</a>
-{% if children.size > 0 %}<div class="sub" hidden>
-{% for c in children %}<a href="{{ c.url | relative_url }}" class="child{% if page.url == c.url %} active{% endif %}">{{ c.title }}</a>
-{% endfor %}</div>{% endif %}
+{% for m in menus %}
+<a href="{{ m.url | relative_url }}" class="menu{% if page.url == m.url or page.parent == m.title %} active{% endif %}">{{ m.title }}</a>
 {% endfor %}
 </nav>
-<script>
-(function () {
-var KEY = 'openMenus', open = {};
-try { open = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-function save() { try { localStorage.setItem(KEY, JSON.stringify(open)); } catch (e) {} }
-document.querySelectorAll('.sidebar .menu.has-sub').forEach(function (menu) {
-var sub = menu.nextElementSibling, id = menu.getAttribute('href');
-function paint() { menu.classList.toggle('open', !!open[id]); sub.hidden = !open[id]; }
-if (menu.dataset.current) open[id] = true;
-paint();
-menu.addEventListener('click', function (e) {
-if (menu.dataset.here) { e.preventDefault(); open[id] = !open[id]; } else { open[id] = true; }
-save(); paint();
-});
-});
-save();
-})();
-</script>
 </aside>
 <div class="content">
 <main{% if page.url == "/" %} class="home"{% endif %}>
 {{ content }}
+{% if page.parent and page.date %}
+{% assign siblings = site.pages | where: "parent", page.parent | sort: "date" %}
+{% for sp in siblings %}{% if sp.url == page.url %}{% assign idx = forloop.index0 %}{% endif %}{% endfor %}
+{% assign prev_i = idx | minus: 1 %}{% assign next_i = idx | plus: 1 %}
+<nav class="post-nav">
+{% if idx > 0 %}{% assign pp = siblings[prev_i] %}<a class="prev" href="{{ pp.url | relative_url }}"><small>← 이전글</small><span>{{ pp.title }}</span></a>{% else %}<span class="prev empty"></span>{% endif %}
+{% if next_i < siblings.size %}{% assign np = siblings[next_i] %}<a class="next" href="{{ np.url | relative_url }}"><small>다음글 →</small><span>{{ np.title }}</span></a>{% else %}<span class="next empty"></span>{% endif %}
+</nav>
+{% endif %}
 {% if page.has_children %}
 {% assign posts = site.pages | where: "parent", page.title | sort: "date" | reverse %}
 {% for post in posts %}
