@@ -5,18 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ page.title }} | {{ site.title }}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap">
-<link rel="stylesheet" href="{{ '/assets/css/blog.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/blog.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<meta name="build" content="{{ site.time | date: '%s' }}">
+<script>
+(function () {
+var now = document.querySelector('meta[name="build"]').content;
+fetch(location.href, { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) {
+var m = t.match(/name="build" content="([0-9]+)"/);
+if (m && Number(m[1]) > Number(now) && !sessionStorage.getItem('b' + m[1])) { sessionStorage.setItem('b' + m[1], '1'); location.reload(); }
+}).catch(function () {});
+})();
+</script>
 </head>
 <body>
 <aside class="sidebar">
 <a class="brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
 <nav>
 {% assign menus = site.pages | where_exp: "p", "p.nav_order" | where_exp: "p", "p.parent == nil" | sort: "nav_order" %}
-{% for m in menus %}<a href="{{ m.url | relative_url }}"{% if page.url == m.url %} class="active"{% endif %}>{{ m.title }}</a>
-{% assign children = site.pages | where: "parent", m.title | sort: "date" | reverse %}
+{% for m in menus %}{% assign children = site.pages | where: "parent", m.title | sort: "date" | reverse %}
+<a href="{{ m.url | relative_url }}" class="menu{% if children.size > 0 %} has-sub{% endif %}{% if page.url == m.url %} active{% endif %}"{% if page.url == m.url %} data-here="1"{% endif %}{% if page.url == m.url or page.parent == m.title %} data-current="1"{% endif %}>{{ m.title }}</a>
+{% if children.size > 0 %}<div class="sub" hidden>
 {% for c in children %}<a href="{{ c.url | relative_url }}" class="child{% if page.url == c.url %} active{% endif %}">{{ c.title }}</a>
-{% endfor %}{% endfor %}
+{% endfor %}</div>{% endif %}
+{% endfor %}
 </nav>
+<script>
+(function () {
+var KEY = 'openMenus', open = {};
+try { open = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(open)); } catch (e) {} }
+document.querySelectorAll('.sidebar .menu.has-sub').forEach(function (menu) {
+var sub = menu.nextElementSibling, id = menu.getAttribute('href');
+function paint() { menu.classList.toggle('open', !!open[id]); sub.hidden = !open[id]; }
+if (menu.dataset.current) open[id] = true;
+paint();
+menu.addEventListener('click', function (e) {
+if (menu.dataset.here) { e.preventDefault(); open[id] = !open[id]; } else { open[id] = true; }
+save(); paint();
+});
+});
+save();
+})();
+</script>
 </aside>
 <div class="content">
 <main{% if page.url == "/" %} class="home"{% endif %}>
