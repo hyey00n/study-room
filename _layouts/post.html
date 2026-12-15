@@ -11,6 +11,17 @@ layout: default
 <img src="https://github.com/{{ site.author }}.png?size=64" alt="">
 <span><strong>{{ page.author | default: site.author }}</strong>{{ content | strip_html | size | divided_by: 500 | plus: 1 }} min read · {{ page.date | date: "%Y.%m.%d" }}</span>
 </div>
+<a class="edit-link" href="https://github.com/{{ site.author }}/study-room/edit/main/{{ page.path }}" hidden>✏️ 수정</a>
+<script>
+(function () {
+var mode = new URLSearchParams(location.search).get('edit');
+try {
+if (mode === 'on') localStorage.setItem('editor', '1');
+if (mode === 'off') localStorage.removeItem('editor');
+if (localStorage.getItem('editor')) document.querySelector('.edit-link').hidden = false;
+} catch (e) {}
+})();
+</script>
 <hr class="divider">
 <div class="post-body">
 {{ content }}
