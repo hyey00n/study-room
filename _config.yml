@@ -1,0 +1,14 @@
+title: 내 공부방
+description: 개발 공부 기록
+lang: ko-KR
+
+remote_theme: just-the-docs/just-the-docs@v0.10.1
+plugins:
+  - jekyll-remote-theme
+
+search_enabled: true
+heading_anchors: true
+
+exclude:
+  - README.md
+  - template.md
