@@ -10,8 +10,11 @@ layout: default
 <div class="byline">
 <img src="https://github.com/{{ site.author }}.png?size=64" alt="">
 <span><strong>{{ page.author | default: site.author }}</strong>{{ content | strip_html | size | divided_by: 500 | plus: 1 }} min read · {{ page.date | date: "%Y.%m.%d" }}</span>
+<div class="byline-tools">
+<button type="button" class="like" aria-pressed="false" title="좋아요"><span class="ic">♡</span></button>
+<a class="edit-link" href="https://github.com/{{ site.author }}/study-room/edit/main/{{ page.path }}" title="이 글 수정" aria-label="이 글 수정" hidden>✎</a>
 </div>
-<a class="edit-link" href="https://github.com/{{ site.author }}/study-room/edit/main/{{ page.path }}" hidden>✏️ 수정</a>
+</div>
 <script>
 (function () {
 var mode = new URLSearchParams(location.search).get('edit');
@@ -20,6 +23,10 @@ if (mode === 'on') localStorage.setItem('editor', '1');
 if (mode === 'off') localStorage.removeItem('editor');
 if (localStorage.getItem('editor')) document.querySelector('.edit-link').hidden = false;
 } catch (e) {}
+var lk = document.querySelector('.like'), key = 'like:' + location.pathname.replace(/index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, '');
+function paint(on) { lk.setAttribute('aria-pressed', on ? 'true' : 'false'); lk.classList.toggle('on', on); lk.firstChild.textContent = on ? '♥' : '♡'; }
+try { paint(localStorage.getItem(key) === '1'); } catch (e) {}
+lk.onclick = function () { var on = lk.getAttribute('aria-pressed') !== 'true'; paint(on); try { if (on) localStorage.setItem(key, '1'); else localStorage.removeItem(key); } catch (e) {} };
 })();
 </script>
 <hr class="divider">
