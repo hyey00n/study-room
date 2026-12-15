@@ -34,3 +34,6 @@ h1 { font-size: 42px; line-height: 52px; font-weight: 700; letter-spacing: -0.5p
 main.home > h1:first-child { display: none; }
 @media (max-width: 700px) { .sidebar { position: static; width: auto; border-right: 0; border-bottom: 1px solid #2f2f2f; } .content { margin-left: 0; } }
 .mini-avatar { width: 20px; height: 20px; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+.sidebar nav a.has-sub::after { content: "\25B8"; float: right; color: #8a8a8a; }
+.sidebar nav a.has-sub.open::after { content: "\25BE"; }
+.sub[hidden] { display: none; }
