@@ -52,4 +52,59 @@ if (hit) { frag.appendChild(document.createTextNode(t.slice(last))); n.parentNod
 });
 })();
 </script>
+{% if page.category == '자바스크립트' %}
+<script>
+{% raw %}
+(function () {
+var body = document.querySelector('.post-body'); if (!body) return;
+var h = [].slice.call(body.querySelectorAll('h2')).filter(function (x) { return x.textContent.trim() === '내 풀이'; })[0];
+if (!h) return;
+var blk = h.nextElementSibling; if (!blk) return;
+var init = (blk.textContent || '').replace(/\s+$/, '');
+var key = 'run:' + location.pathname, saved = null;
+try { saved = localStorage.getItem(key); } catch (e) {}
+var box = document.createElement('div'); box.className = 'runner';
+box.innerHTML = '<textarea class="runner-code" spellcheck="false"></textarea><div class="runner-bar"><button type="button" class="run">▶ 실행</button><button type="button" class="reset">초기화</button><span class="hint">Ctrl + Enter</span></div><pre class="runner-out">결과가 여기에 나와요</pre>';
+blk.parentNode.replaceChild(box, blk);
+var ta = box.querySelector('.runner-code'), out = box.querySelector('.runner-out');
+ta.value = saved !== null ? saved : init;
+function fit() { ta.rows = Math.max(6, ta.value.split('\n').length + 1); }
+fit();
+var src = [
+'function f(v){if(typeof v==="string")return v;if(v===undefined)return "undefined";if(typeof v==="function")return "[함수]";if(typeof v==="number"||typeof v==="boolean")return String(v);try{var s=JSON.stringify(v);return s===undefined?String(v):s;}catch(e){return String(v);}}',
+'function log(){postMessage({t:"log",s:[].map.call(arguments,f).join(" ")});}',
+'console.log=console.info=log;',
+'console.warn=console.error=function(){postMessage({t:"err",s:[].map.call(arguments,f).join(" ")});};',
+'console.table=function(v){log(v);};',
+'self.alert=function(m){log("[alert] "+m);};',
+'onmessage=function(e){try{(0,eval)(e.data);}catch(x){postMessage({t:"err",s:x.name+": "+x.message});}postMessage({t:"done"});};'
+].join('\n');
+var w = null, tmo = null, kill = null;
+function add(s, cls) { var d = document.createElement('div'); if (cls) d.className = cls; d.textContent = s; out.appendChild(d); }
+function run() {
+if (w) w.terminate(); clearTimeout(tmo); clearTimeout(kill);
+out.textContent = '';
+var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+w = new Worker(url); URL.revokeObjectURL(url);
+var me = w;
+w.onmessage = function (e) {
+var d = e.data;
+if (d.t === 'done') { clearTimeout(tmo); if (!out.childNodes.length) add('(출력 없음)', 'muted'); kill = setTimeout(function () { me.terminate(); }, 1000); return; }
+add(d.s, d.t === 'err' ? 'err' : '');
+};
+w.onerror = function (e) { add(e.message || '실행 오류', 'err'); };
+tmo = setTimeout(function () { me.terminate(); add('시간 초과 (3초) — 무한 반복이 아닌지 확인해 보세요', 'err'); }, 3000);
+w.postMessage(ta.value);
+}
+box.querySelector('.run').onclick = run;
+box.querySelector('.reset').onclick = function () { ta.value = init; fit(); out.textContent = '결과가 여기에 나와요'; try { localStorage.removeItem(key); } catch (e) {} };
+ta.addEventListener('input', function () { fit(); try { localStorage.setItem(key, ta.value); } catch (e) {} });
+ta.addEventListener('keydown', function (e) {
+if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
+if (e.key === 'Tab') { e.preventDefault(); var s = ta.selectionStart; ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 4; }
+});
+})();
+{% endraw %}
+</script>
+{% endif %}
 </article>
