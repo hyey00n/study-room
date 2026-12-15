@@ -182,3 +182,10 @@ main > .post-card:hover { border-color: var(--accent); background: #202020; tran
 
 /* 주인장풀이: 아직 풀이 전 */
 .solve-pane .pending { margin: 0; padding: 18px 16px; color: var(--muted); background: var(--card); border: 1px dashed var(--line-2); border-radius: 8px; font-size: 14px; }
+
+/* 날짜 줄 오른쪽 도구: 좋아요 / 수정 */
+.byline-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.byline-tools .like, .byline-tools .edit-link { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; font-size: 17px; line-height: 1; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; text-decoration: none; transition: color .15s, border-color .15s, background .15s; }
+.byline-tools .like:hover, .byline-tools .edit-link:hover { color: var(--accent); border-color: var(--accent); }
+.byline-tools .like.on { color: #ff5a5f; border-color: #ff5a5f; }
+.byline-tools .edit-link[hidden] { display: none; }
