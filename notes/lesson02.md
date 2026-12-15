@@ -1,5 +1,5 @@
 ---
-title: 컴퓨터 전체 구조
+title: 2강. 비트, 숫자, 문자
 parent: 컴퓨터 운용체제
 date: 2026-10-01
 category: 기타
