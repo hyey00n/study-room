@@ -1,7 +1,7 @@
 ---
 title: 컴퓨터 전체 구조
 parent: 컴퓨터 운용체제
-date: 2026-9-30
+date: 2026-09-30
 category: 기타
 ---
 
