@@ -8,14 +8,18 @@
 <link rel="stylesheet" href="{{ '/assets/css/blog.css' | relative_url }}">
 </head>
 <body>
-<header class="topbar">
+<aside class="sidebar">
 <a class="brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
 <nav>
 {% assign menus = site.pages | where_exp: "p", "p.nav_order" | where_exp: "p", "p.parent == nil" | sort: "nav_order" %}
-{% for m in menus %}<a href="{{ m.url | relative_url }}"{% if page.url == m.url or page.parent == m.title %} class="active"{% endif %}>{{ m.title }}</a>{% endfor %}
+{% for m in menus %}<a href="{{ m.url | relative_url }}"{% if page.url == m.url %} class="active"{% endif %}>{{ m.title }}</a>
+{% assign children = site.pages | where: "parent", m.title | sort: "date" | reverse %}
+{% for c in children %}<a href="{{ c.url | relative_url }}" class="child{% if page.url == c.url %} active{% endif %}">{{ c.title }}</a>
+{% endfor %}{% endfor %}
 </nav>
-</header>
-<main>
+</aside>
+<div class="content">
+<main{% if page.url == "/" %} class="home"{% endif %}>
 {{ content }}
 {% if page.has_children %}
 {% assign posts = site.pages | where: "parent", page.title | sort: "date" | reverse %}
@@ -27,5 +31,6 @@
 {% endfor %}
 {% endif %}
 </main>
+</div>
 </body>
 </html>
