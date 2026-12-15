@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #171717; color: #e5e5e5; font-family: "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+a { color: inherit; }
+.topbar { border-bottom: 1px solid #2f2f2f; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+.brand { font-family: Georgia, "Noto Serif KR", serif; font-size: 24px; font-weight: 700; text-decoration: none; margin-right: auto; }
+.topbar nav a { margin-left: 18px; font-size: 14px; color: #b3b3b3; text-decoration: none; }
+.topbar nav a.active, .topbar nav a:hover { color: #fff; }
+main { max-width: 728px; margin: 0 auto; padding: 40px 24px 96px; }
+h1 { font-size: 42px; line-height: 52px; font-weight: 700; letter-spacing: -0.5px; margin: 0 0 24px; }
+.tags { display: flex; gap: 8px; margin-bottom: 20px; }
+.tag { border: 1px solid #4a4a4a; border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+.byline { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #b3b3b3; }
+.byline img { width: 32px; height: 32px; border-radius: 50%; }
+.byline strong { color: #e5e5e5; font-weight: 400; margin-right: 8px; }
+.divider { border: 0; border-top: 1px solid #2f2f2f; margin: 32px 0; }
+.post-body { font-family: Charter, Georgia, "Noto Serif KR", serif; font-size: 20px; line-height: 32px; }
+.post-body > h1:first-child { display: none; }
+.post-body h2, .post-body h3 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 48px 0 8px; line-height: 1.35; }
+.post-body a { text-decoration: underline; }
+.post-body pre { background: #242424; border-radius: 4px; padding: 24px; overflow-x: auto; font-size: 15px; line-height: 22px; }
+.post-body code { font-family: Menlo, Consolas, monospace; font-size: 0.8em; background: #242424; padding: 2px 4px; }
+.post-body pre code { font-size: 1em; padding: 0; }
+.highlight .s, .highlight .s1, .highlight .s2 { color: #9ecb8a; }
+.highlight .c, .highlight .c1 { color: #8a8a8a; }
+.highlight .k, .highlight .nb { color: #e0b070; }
+.post-card { display: block; padding: 24px 0; border-bottom: 1px solid #2f2f2f; text-decoration: none; }
+.post-card-title { display: block; font-size: 22px; font-weight: 700; margin: 10px 0 8px; }
+.post-card:hover .post-card-title { text-decoration: underline; }
+.post-chip { font-size: 13px; color: #b3b3b3; }
+.post-meta { font-size: 13px; color: #8a8a8a; }
+@media (max-width: 600px) { h1 { font-size: 32px; line-height: 40px; } .post-body { font-size: 18px; line-height: 30px; } }
