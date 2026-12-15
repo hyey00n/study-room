@@ -14,6 +14,6 @@ nav_order: 1
 <a class="post-card" href="{{ post.url | relative_url }}">
 <span class="post-chip">{{ post.parent }}</span>
 <span class="post-card-title">{{ post.title }}</span>
-<span class="post-meta">{{ post.author | default: site.author }} · {{ post.date | date: "%Y.%m.%d" }}</span>
+<span class="post-meta"><img class="mini-avatar" src="https://github.com/{{ site.author }}.png?size=40" alt="">{{ post.author | default: site.author }} · {{ post.date | date: "%Y.%m.%d" }}</span>
 </a>
 {% endfor %}
