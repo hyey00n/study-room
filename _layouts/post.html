@@ -1,0 +1,10 @@
+---
+layout: default
+---
+<header class="post-header">
+<span class="post-chip">{{ page.parent }}</span>
+{% if page.category %}<span class="post-chip">{{ page.category }}</span>{% endif %}
+<p class="post-meta">{{ page.author | default: site.author }} · {{ page.date | date: "%Y.%m.%d" }}</p>
+</header>
+
+{{ content }}
