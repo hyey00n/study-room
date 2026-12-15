@@ -52,25 +52,19 @@ if (hit) { frag.appendChild(document.createTextNode(t.slice(last))); n.parentNod
 });
 })();
 </script>
-{% if page.category == '자바스크립트' %}
 <script>
 {% raw %}
 (function () {
 var body = document.querySelector('.post-body'); if (!body) return;
-var h = [].slice.call(body.querySelectorAll('h2')).filter(function (x) { return x.textContent.trim() === '내 풀이'; })[0];
-if (!h) return;
-var blk = h.nextElementSibling; if (!blk) return;
-var init = (blk.textContent || '').replace(/\s+$/, '');
-var key = 'run:' + location.pathname, saved = null;
-try { saved = localStorage.getItem(key); } catch (e) {}
-var box = document.createElement('div'); box.className = 'runner';
-box.innerHTML = '<textarea class="runner-code" spellcheck="false"></textarea><div class="runner-bar"><button type="button" class="run">▶ 실행</button><button type="button" class="reset">초기화</button><span class="hint">Ctrl + Enter</span></div><pre class="runner-out">결과가 여기에 나와요</pre>';
-blk.parentNode.replaceChild(box, blk);
-var ta = box.querySelector('.runner-code'), out = box.querySelector('.runner-out');
-ta.value = saved !== null ? saved : init;
-function fit() { ta.rows = Math.max(6, ta.value.split('\n').length + 1); }
-fit();
-var src = [
+var heads = [].slice.call(body.querySelectorAll('h2,h3')).filter(function (x) { return x.textContent.trim() === '내 풀이'; });
+if (!heads.length) return;
+var PYSRC = [
+'importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");',
+'var py=null,cur=0;',
+'loadPyodide().then(function(p){py=p;p.setStdout({batched:function(s){postMessage({t:"log",id:cur,s:s});}});p.setStderr({batched:function(s){postMessage({t:"err",id:cur,s:s});}});postMessage({t:"ready"});}).catch(function(x){postMessage({t:"fail",s:String(x)});});',
+'onmessage=async function(e){var m=e.data;cur=m.id;try{await py.loadPackagesFromImports(m.code);var g=py.globals.get("dict")();await py.runPythonAsync(m.code,{globals:g});g.destroy();}catch(x){postMessage({t:"err",id:m.id,s:String(x.message||x)});}postMessage({t:"done",id:m.id});};'
+].join('\n');
+var JSSRC = [
 'function f(v){if(typeof v==="string")return v;if(v===undefined)return "undefined";if(typeof v==="function")return "[함수]";if(typeof v==="number"||typeof v==="boolean")return String(v);try{var s=JSON.stringify(v);return s===undefined?String(v):s;}catch(e){return String(v);}}',
 'function log(){postMessage({t:"log",s:[].map.call(arguments,f).join(" ")});}',
 'console.log=console.info=log;',
@@ -79,32 +73,92 @@ var src = [
 'self.alert=function(m){log("[alert] "+m);};',
 'onmessage=function(e){try{(0,eval)(e.data);}catch(x){postMessage({t:"err",s:x.name+": "+x.message});}postMessage({t:"done"});};'
 ].join('\n');
-var w = null, tmo = null, kill = null;
+function mkWorker(src) { var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); var w = new Worker(url); URL.revokeObjectURL(url); return w; }
+
+var py = { w: null, ready: false, q: null, id: 0, cb: {}, cur: 0 };
+function pySend(q) { py.cur = q.id; var c = py.cb[q.id]; if (c) c({ t: 'start' }); py.w.postMessage(q); }
+function pyRun(code, cb) {
+if (!py.w) {
+py.ready = false; py.w = mkWorker(PYSRC);
+py.w.onmessage = function (e) {
+var d = e.data;
+if (d.t === 'ready') { py.ready = true; if (py.q) { var q = py.q; py.q = null; pySend(q); } return; }
+if (d.t === 'fail') { for (var k in py.cb) py.cb[k]({ t: 'err', s: '파이썬을 불러오지 못했어요: ' + d.s }); return; }
+var c = py.cb[d.id]; if (c) c(d);
+};
+py.w.onerror = function (e) { var c = py.cb[py.cur]; if (c) c({ t: 'err', s: e.message || '실행 오류' }); };
+}
+py.id++; var item = { id: py.id, code: code }; py.cb[item.id] = cb;
+if (py.ready) pySend(item); else py.q = item;
+return item.id;
+}
+function pyStop() { if (py.w) { py.w.terminate(); py.w = null; py.ready = false; py.q = null; } }
+
+heads.forEach(function (h, idx) {
+var blk = h.nextElementSibling; if (!blk) return;
+var m = (blk.className || '').match(/language-([\w-]+)/);
+var lang = m ? m[1] : 'text';
+var runnable = (lang === 'python' || lang === 'py' || lang === 'javascript' || lang === 'js');
+var isPy = (lang === 'python' || lang === 'py');
+var init = (blk.textContent || '').replace(/\s+$/, '');
+var key = 'run:' + location.pathname + (idx ? '#' + idx : ''), saved = null;
+try { saved = localStorage.getItem(key); } catch (e) {}
+var box = document.createElement('div'); box.className = 'runner';
+box.innerHTML = '<textarea class="runner-code" spellcheck="false"></textarea>' +
+(runnable ? '<div class="runner-bar"><button type="button" class="run">▶ 실행</button><button type="button" class="reset">초기화</button><span class="hint">Ctrl + Enter</span></div><pre class="runner-out">결과가 여기에 나와요</pre>'
+: '<div class="runner-bar"><button type="button" class="reset">초기화</button><span class="hint">자동 저장돼요</span></div>');
+blk.parentNode.replaceChild(box, blk);
+var ta = box.querySelector('.runner-code'), out = box.querySelector('.runner-out');
+ta.value = saved !== null ? saved : init;
+function fit() { ta.rows = Math.max(6, ta.value.split('\n').length + 1); }
+fit();
 function add(s, cls) { var d = document.createElement('div'); if (cls) d.className = cls; d.textContent = s; out.appendChild(d); }
-function run() {
-if (w) w.terminate(); clearTimeout(tmo); clearTimeout(kill);
+var jw = null, tmo = null, kill = null, curId = 0;
+function runJs() {
+if (jw) jw.terminate(); clearTimeout(tmo); clearTimeout(kill);
 out.textContent = '';
-var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
-w = new Worker(url); URL.revokeObjectURL(url);
-var me = w;
-w.onmessage = function (e) {
+jw = mkWorker(JSSRC); var me = jw;
+jw.onmessage = function (e) {
 var d = e.data;
 if (d.t === 'done') { clearTimeout(tmo); if (!out.childNodes.length) add('(출력 없음)', 'muted'); kill = setTimeout(function () { me.terminate(); }, 1000); return; }
 add(d.s, d.t === 'err' ? 'err' : '');
 };
-w.onerror = function (e) { add(e.message || '실행 오류', 'err'); };
+jw.onerror = function (e) { add(e.message || '실행 오류', 'err'); };
 tmo = setTimeout(function () { me.terminate(); add('시간 초과 (3초) — 무한 반복이 아닌지 확인해 보세요', 'err'); }, 3000);
-w.postMessage(ta.value);
+jw.postMessage(ta.value);
 }
-box.querySelector('.run').onclick = run;
-box.querySelector('.reset').onclick = function () { ta.value = init; fit(); out.textContent = '결과가 여기에 나와요'; try { localStorage.removeItem(key); } catch (e) {} };
+function runPy() {
+clearTimeout(tmo); out.textContent = '';
+var had = false, missing = false;
+if (!py.ready) add('파이썬을 불러오는 중이에요 (처음 한 번만 몇 초 걸려요)...', 'muted');
+curId = pyRun(ta.value, function (d) {
+if (d.t === 'start') { out.textContent = ''; clearTimeout(tmo); tmo = setTimeout(function () { pyStop(); add('시간 초과 (10초) — 무한 반복이 아닌지 확인해 보세요', 'err'); }, 10000); return; }
+if (d.t === 'done') {
+clearTimeout(tmo);
+if (missing) add('이 라이브러리는 브라우저 파이썬에 없어요. 내 컴퓨터에서 실행해 보세요. (API 키가 필요한 문제도 여기서는 실행되지 않아요)', 'muted');
+else if (!had) add('(출력 없음)', 'muted');
+return;
+}
+var s = d.s || '';
+if (d.t === 'err') {
+var i = s.indexOf('File "<exec>"');
+if (i > -1) s = 'Traceback (most recent call last):\n  ' + s.slice(i);
+if (/No module named|ModuleNotFoundError/.test(s)) missing = true;
+}
+had = true; add(s, d.t === 'err' ? 'err' : '');
+});
+tmo = setTimeout(function () { pyStop(); add('파이썬을 불러오지 못했어요. 새로고침 후 다시 시도해 보세요', 'err'); }, 60000);
+}
+function run() { if (isPy) runPy(); else runJs(); }
+var rb = box.querySelector('.run'); if (rb) rb.onclick = run;
+box.querySelector('.reset').onclick = function () { ta.value = init; fit(); if (out) out.textContent = '결과가 여기에 나와요'; try { localStorage.removeItem(key); } catch (e) {} };
 ta.addEventListener('input', function () { fit(); try { localStorage.setItem(key, ta.value); } catch (e) {} });
 ta.addEventListener('keydown', function (e) {
-if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
+if (runnable && (e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
 if (e.key === 'Tab') { e.preventDefault(); var s = ta.selectionStart; ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 4; }
+});
 });
 })();
 {% endraw %}
 </script>
-{% endif %}
 </article>
