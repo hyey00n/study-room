@@ -1,13 +1,21 @@
 title: 내 공부방
 description: 개발 공부 기록
 lang: ko-KR
+author: hyey00n
 
 remote_theme: just-the-docs/just-the-docs@v0.10.1
 plugins:
   - jekyll-remote-theme
 
+color_scheme: dark
 search_enabled: true
 heading_anchors: true
+
+defaults:
+  - scope:
+      path: notes
+    values:
+      layout: post
 
 exclude:
   - README.md
