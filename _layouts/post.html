@@ -26,4 +26,30 @@ if (localStorage.getItem('editor')) document.querySelector('.edit-link').hidden 
 <div class="post-body">
 {{ content }}
 </div>
+<script>
+(function () {
+var G = {{ site.data.glossary | jsonify }};
+var keys = Object.keys(G).sort(function (a, b) { return b.length - a.length; });
+if (!keys.length) return;
+var re = new RegExp('(?<![A-Za-z0-9_])(' + keys.map(function (k) { return k.replace(/[^A-Za-z0-9가-힣\s]/g, function (c) { return '\\' + c; }); }).join('|') + ')(?![A-Za-z0-9_])', 'g');
+var body = document.querySelector('.post-body');
+if (!body) return;
+var seen = {}, nodes = [], w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+while (w.nextNode()) nodes.push(w.currentNode);
+nodes.forEach(function (n) {
+if (n.parentNode.closest('pre,code,a,h1,h2,h3,h4,.tip')) return;
+var t = n.nodeValue, m, last = 0, hit = false, frag = document.createDocumentFragment();
+re.lastIndex = 0;
+while ((m = re.exec(t))) {
+if (seen[m[1]]) continue;
+seen[m[1]] = 1; hit = true;
+frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+var s = document.createElement('span');
+s.className = 'tip'; s.tabIndex = 0; s.setAttribute('data-tip', G[m[1]]); s.textContent = m[1];
+frag.appendChild(s); last = m.index + m[1].length;
+}
+if (hit) { frag.appendChild(document.createTextNode(t.slice(last))); n.parentNode.replaceChild(frag, n); }
+});
+})();
+</script>
 </article>
