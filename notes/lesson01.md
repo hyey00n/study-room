@@ -1,5 +1,5 @@
 ---
-title: 컴퓨터 전체 구조
+title: 1강 컴퓨터 전체 구조
 parent: 컴퓨터 운용체제
 date: 2026-09-30
 category: 기타
