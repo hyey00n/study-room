@@ -55,3 +55,15 @@ h1 { font-size: 28px; line-height: 38px; }
 .tip { border-bottom: 1px dotted #8a8a8a; cursor: help; position: relative; }
 .tip::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 6px); width: max-content; max-width: 260px; padding: 8px 10px; border-radius: 8px; background: #2b2b2b; color: #eee; font-size: 13px; line-height: 1.5; font-weight: 400; white-space: normal; box-shadow: 0 4px 14px rgba(0,0,0,.4); opacity: 0; visibility: hidden; transition: opacity .15s; z-index: 20; pointer-events: none; }
 .tip:hover::after, .tip:focus::after { opacity: 1; visibility: visible; }
+
+/* 풀이 실행기 */
+.runner { margin: 12px 0 20px; }
+.runner-code { display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid #3a3a3a; border-radius: 8px; background: rgba(255,255,255,.04); color: inherit; font: 13px/20px Consolas, Menlo, monospace; tab-size: 4; resize: vertical; }
+.runner-code:focus { outline: none; border-color: #8a8a8a; }
+.runner-bar { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.runner-bar button { padding: 6px 14px; border: 1px solid #3a3a3a; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.runner-bar button:hover { border-color: #8a8a8a; }
+.runner-bar .hint { margin-left: auto; font-size: 12px; color: #8a8a8a; }
+.runner-out { margin: 0; min-height: 44px; padding: 12px 16px; border-radius: 8px; background: #111; color: #d8d8d8; font: 13px/20px Consolas, Menlo, monospace; white-space: pre-wrap; }
+.runner-out .err { color: #ff7b72; }
+.runner-out .muted { color: #8a8a8a; }
