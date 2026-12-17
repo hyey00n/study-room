@@ -189,3 +189,7 @@ main > .post-card:hover { border-color: var(--accent); background: #202020; tran
 .byline-tools .like:hover, .byline-tools .edit-link:hover { color: var(--accent); border-color: var(--accent); }
 .byline-tools .like.on { color: #ff5a5f; border-color: #ff5a5f; }
 .byline-tools .edit-link[hidden] { display: none; }
+
+/* 툴팁 단어: 일반 글자보다 눈에 띄게 (은은한 딥그린) */
+.tip { color: #bfe8d3; background: var(--accent-bg); border-bottom: 1.5px dotted var(--accent); border-radius: 3px; padding: 0 2px; cursor: help; transition: background .15s, color .15s; }
+.tip:hover, .tip:focus { color: #e6fff3; background: rgba(47,168,116,.24); outline: none; }
