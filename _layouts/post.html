@@ -44,7 +44,7 @@ if (!body) return;
 var seen = {}, nodes = [], w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
 while (w.nextNode()) nodes.push(w.currentNode);
 nodes.forEach(function (n) {
-if (n.parentNode.closest('pre,code,a,h1,h2,h3,h4,.tip')) return;
+if (n.parentNode.closest('pre,code,a,h1,h2,h3,h4,.tip,svg')) return;
 var t = n.nodeValue, m, last = 0, hit = false, frag = document.createDocumentFragment();
 re.lastIndex = 0;
 while ((m = re.exec(t))) {
